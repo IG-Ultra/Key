@@ -54,13 +54,28 @@ jobs:
 
       - name: Publish APK to GitHub Release (bypasses Actions artifact quota)
         if: >-
-          github.event_name == 'workflow_dispatch' && inputs.create_release ||
-          startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('apk-build-{0}', github.run_number) }}
-          name: Key Mapper APK (${{ github.run_number }})
-          generate_release_notes: false
-          files: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/app-release.apk
+          github.event_name != 'pull_request' &&
+          (github.event_name != 'workflow_dispatch' || inputs.create_release)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="apk-build-${{ github.run_number }}"
+          fi
+          TITLE="Key Mapper APK (${{ github.run_number }})"
+          FILES=(
+            "app/build/outputs/apk/debug/app-debug.apk"
+            "app/build/outputs/apk/release/app-release.apk"
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" \
+              --target "${{ github.sha }}" \
+              --title "$TITLE" \
+              --notes "Built without GitHub Actions artifact storage."
+          fi
+          echo "### APK Download" >> "$GITHUB_STEP_SUMMARY"
+          echo "Download \`app-release.apk\` or \`app-debug.apk\` from [GitHub Releases](${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG)." >> "$GITHUB_STEP_SUMMARY"
