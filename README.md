@@ -1,11 +1,24 @@
-<div align="center">
+# Key Mapper (Android Gradle Project)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Key mapping app for Android using Kotlin, Jetpack Compose (Material 3), and an `AccessibilityService` overlay system. Keyboard keys, mouse movement/buttons, and gamepad inputs are mapped to touch controls over running games.
 
-  <h1>Built with AI Studio</h2>
+## Architecture
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- `:core` (`core/src/org/lineageos/pckeymapper/core/`) — Pure Kotlin mapping engine, geometry, control definitions (`Tap`, `Joystick`, `Aim`, `Scroll`, `Swipe`, `Pinch`, `FreeLook`, `Skill`), multi-layout `Profile` model, and `MiniJson`/`ProfileCodec` serialization.
+- `:app` (`app/src/main/java/org/lineageos/pckeymapper/`) — Jetpack Compose settings UI (`MainActivity`, `KeyMapperScreen`, `HotkeyDialog`), `KeyMapperService`, overlays (`EditorOverlay`, `HintOverlay`, `LabelsOverlay`, `SchemeToast`), and device input/window integration (`TouchInjector`, `GameWindowTracker`, `PointerControl`, `WindowStack`, `MouseTouchRouter`, `ServiceEnabler`).
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Standard Android SDK & Privileged Compatibility
 
-</div>
+- Compiles directly with standard **Android SDK 36**, **AGP 9.1.1**, **Gradle 9.3.1**, and **JDK 21** without requiring an AOSP/LineageOS build tree.
+- `TouchInjector`, `GameWindowTracker`, `PointerControl`, and `WindowStack` use privileged system APIs via reflection when system permissions (`INJECT_EVENTS`, `REAL_GET_TASKS`, `SET_POINTER_SPEED`) are granted, and automatically fall back to public Android `AccessibilityService` APIs (`dispatchGesture`, `AccessibilityWindowInfo`, Accessibility Settings intent) on standard devices.
+
+## Building an APK
+
+### Local / AI Studio
+```bash
+./gradlew assembleDebug
+```
+Outputs `app/build/outputs/apk/debug/app-debug.apk`.
+
+### GitHub Actions (Zero Actions Storage Usage)
+The workflow at `.github/workflows/build-apk.yml` disables Gradle caching and avoids `actions/upload-artifact` so it never hits the GitHub Actions artifact/cache storage quota. Trigger it manually via **Actions → Build Android APK → Run workflow** (or push a `v*` tag) to build and attach `app-debug.apk` and `app-release.apk` directly to a GitHub Release.

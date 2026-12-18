@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privileged permissions of PcKeyMapper (system_ext priv-app). REAL_GET_TASKS (which game is in front,
+     and where its window is) and WRITE_SECURE_SETTINGS (switch its own accessibility service on) are
+     signature|privileged, so a privileged app gets them only when they are listed here. INJECT_EVENTS
+     (touches into the game) and SET_POINTER_SPEED (raw mouse, hidden pointer) are signature level and the
+     app is platform signed, so they are not listed. -->
+<permissions>
+    <privapp-permissions package="org.lineageos.pckeymapper">
+        <permission name="android.permission.REAL_GET_TASKS" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+    </privapp-permissions>
+</permissions>
